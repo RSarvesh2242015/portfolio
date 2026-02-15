@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM_CORE // SARVESH R</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-orange: #ff9e00;
+            --glass: rgba(10, 20, 30, 0.85);
+            --border: rgba(0, 243, 255, 0.3);
+            --bg-dark: #050a10;
+            --text-main: #ccd6f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* --- SCANLINE OVERLAY --- */
+        body::after {
+            content: "";
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 10; }
+
+        /* --- HEADER HUD --- */
+        header {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px; margin-bottom: 60px;
+            position: relative;
+        }
+        header::after {
+            content: ''; position: absolute; bottom: -2px; left: 0; width: 30%; height: 3px; background: var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .identity h1 {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: clamp(40px, 6vw, 80px);
+            line-height: 1;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+        .identity p { font-size: 1.5rem; color: var(--neon-blue); letter-spacing: 2px; text-transform: uppercase; margin-top: 10px; }
+
+        .status-panel { text-align: right; font-family: 'Share Tech Mono', monospace; font-size: 0.9rem; color: var(--neon-orange); }
+        .status-panel div { margin-bottom: 5px; }
+
+        /* --- SECTIONS --- */
+        .section-header {
+            display: flex; align-items: center; gap: 15px; margin-bottom: 30px; margin-top: 80px;
+        }
+        .section-header h2 { font-size: 2rem; text-transform: uppercase; letter-spacing: 3px; color: white; }
+        .line-deco { flex-grow: 1; height: 1px; background: var(--border); position: relative; }
+        .line-deco::after { content: ''; position: absolute; right: 0; top: -2px; width: 5px; height: 5px; background: var(--neon-blue); }
+
+        /* --- DATA CARDS (GLASSMORPHISM) --- */
+        .grid-layout { display: grid; grid-template-columns: 1fr; gap: 30px; }
+        
+        .data-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 30px;
+            position: relative;
+            transition: 0.3s ease;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%); /* Cut corner effect */
+        }
+        
+        .data-card:hover {
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+            border-color: var(--neon-blue);
+            transform: translateX(5px);
+        }
+
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 15px; }
+        .role { font-size: 1.5rem; color: white; font-weight: 700; display: block; }
+        .company { color: var(--neon-blue); font-family: 'Share Tech Mono', monospace; font-size: 1.1rem; letter-spacing: 1px; }
+        .date { color: #888; font-size: 0.9rem; font-family: 'Share Tech Mono', monospace; }
+
+        .metrics-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0;
+        }
+        .metric-box {
+            border: 1px solid rgba(255, 158, 0, 0.4);
+            background: rgba(255, 158, 0, 0.05);
+            padding: 10px;
+            text-align: center;
+        }
+        .metric-val { display: block; color: var(--neon-orange); font-weight: bold; font-size: 1.2rem; font-family: 'Share Tech Mono', monospace; }
+        .metric-lbl { font-size: 0.8rem; color: #ccc; text-transform: uppercase; letter-spacing: 1px; }
+
+        p.desc { font-size: 1.1rem; line-height: 1.7; color: #b0c4de; }
+
+        /* --- SKILLS TERMINAL --- */
+        .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .tech-module {
+            border: 1px solid var(--border);
+            padding: 15px;
+            text-align: center;
+        }
+        .tech-module h3 { color: var(--neon-blue); margin-bottom: 10px; font-size: 1.2rem; text-transform: uppercase; }
+        .tech-list { font-family: 'Share Tech Mono', monospace; color: #fff; font-size: 0.9rem; line-height: 1.8; }
+
+        /* --- CONTACT BUTTON --- */
+        .action-btn {
+            display: inline-block;
+            margin-top: 50px;
+            padding: 20px 50px;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            text-decoration: none;
+            text-transform: uppercase;
+            font-family: 'Share Tech Mono', monospace;
+            letter-spacing: 3px;
+            font-size: 1.2rem;
+            background: transparent;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .action-btn:hover { background: var(--neon-blue); color: #000; box-shadow: 0 0 30px var(--neon-blue); }
+
+        /* --- DECO CORNERS --- */
+        .corner { position: absolute; width: 10px; height: 10px; border: 2px solid var(--neon-blue); transition: 0.3s; }
+        .tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+        .tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+        .bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+        .br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+        .data-card:hover .corner { width: 20px; height: 20px; }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .status-panel { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="identity">
+            <h1 id="scramble-text">SARVESH R</h1>
+            <p>System Architect // Data Engineer</p>
+        </div>
+        <div class="status-panel">
+            <div>SYS.STATUS: <span style="color:var(--neon-blue)">ONLINE</span></div>
+            <div>LOC: <span style="color:#fff">LONDON, UK</span></div>
+            <div>AVAILABILITY: <span style="color:#0f0">IMMEDIATE</span></div>
+        </div>
+    </header>
+
+    <div style="max-width: 800px; margin-bottom: 60px;">
+        <p class="desc" style="font-size: 1.3rem; border-left: 3px solid var(--neon-orange); padding-left: 20px;">
+            Highly experienced Data Engineer designing large-scale processing systems. 
+            I specialize in orchestrating logic across <span style="color:white; font-weight:bold;">Azure, Databricks, and Power BI</span> 
+            to transform raw inputs into operational intelligence.
+        </p>
+    </div>
+
+    <div class="section-header">
+        <h2>Mission Logs</h2>
+        <div class="line-deco"></div>
+    </div>
+
+    <div class="grid-layout">
+        
+        <article class="data-card">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="card-top">
+                <div>
+                    <span class="role">Data Engineer</span>
+                    <span class="company">INEOS (ENERGY)</span>
+                </div>
+                <span class="date">JUL 2025 - SEP 2025</span>
+            </div>
+            
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <span class="metric-val">0.55 MAE</span>
+                    <span class="metric-lbl">Model Accuracy</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-val">5+ YRS</span>
+                    <span class="metric-lbl">Data Scope</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-val">HYBRID</span>
+                    <span class="metric-lbl">LSTM + SARIMAX</span>
+                </div>
+            </div>
+
+            <p class="desc">
+                Deployed a hybrid forecasting engine for UK Gas Demand. By integrating statistical models with Deep Learning, I refined prediction accuracy for strategic trading. Structured API calls across 5 years of historical data, processed via Databricks notebooks, and tracked experiments using MLFlow for version control.
+            </p>
+        </article>
+
+        <article class="data-card">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="card-top">
+                <div>
+                    <span class="role">Data Engineer</span>
+                    <span class="company">SCOTIA GAS NETWORK</span>
+                </div>
+                <span class="date">JUL 2023 - JUN 2025</span>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <span class="metric-val">60%</span>
+                    <span class="metric-lbl">Latency Reduction</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-val">15 GB</span>
+                    <span class="metric-lbl">Daily Throughput</span>
+                </div>
+            </div>
+
+            <p class="desc">
+                Executed a critical migration protocol, moving historical data from legacy Lotus Notes to Azure SQL. I engineered robust ETL pipelines that optimized ingestion speed, granting the new Power Apps interface immediate access to unified datasets. Orchestrated complex parent-child pipeline dependencies to ensure data integrity during full weekly loads.
+            </p>
+        </article>
+
+        <article class="data-card">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="card-top">
+                <div>
+                    <span class="role">Data Engineer</span>
+                    <span class="company">NORTHERN GAS NETWORK</span>
+                </div>
+                <span class="date">AUG 2021 - JUN 2023</span>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <span class="metric-val">0</span>
+                    <span class="metric-lbl">Rollback Incidents</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-val">100%</span>
+                    <span class="metric-lbl">Compliance</span>
+                </div>
+            </div>
+
+            <p class="desc">
+                Specialized in system stabilization and PL/SQL reverse-engineering. I resolved forecasting mismatches by modifying backend logic and reconfiguring Windows Services. My deployments for the DNCS application achieved zero rollbacks, ensuring accurate hourly updates and reliable downstream forecasting for the network.
+            </p>
+        </article>
+    </div>
+
+    <div class="section-header">
+        <h2>Tech Arsenal</h2>
+        <div class="line-deco"></div>
+    </div>
+
+    <div class="tech-grid">
+        <div class="tech-module">
+            <h3>Cloud Core</h3>
+            <div class="tech-list">
+                AZURE DATA FACTORY<br>
+                AZURE DATABRICKS<br>
+                BLOB STORAGE<br>
+                GCP BIG QUERY
+            </div>
+        </div>
+        <div class="tech-module">
+            <h3>Computation</h3>
+            <div class="tech-list">
+                PYTHON (PYSPARK)<br>
+                SQL / PL-SQL<br>
+                PANDAS / NUMPY<br>
+                SCIKIT-LEARN
+            </div>
+        </div>
+        <div class="tech-module">
+            <h3>Visual Intel</h3>
+            <div class="tech-list">
+                POWER BI (DAX)<br>
+                MATPLOTLIB<br>
+                SNOWFLAKE<br>
+                ORACLE 19C
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; padding-bottom: 80px;">
+        <a href="mailto:rsarvesh10815@gmail.com" class="action-btn">Initialize Contact Protocol</a>
+    </div>
+
+</div>
+
+<script>
+    // --- SCRAMBLE TEXT EFFECT ---
+    const targetText = "SARVESH R";
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const h1 = document.getElementById("scramble-text");
+    let iterations = 0;
+
+    const interval = setInterval(() => {
+        h1.innerText = h1.innerText.split("")
+            .map((letter, index) => {
+                if(index < iterations) {
+                    return targetText[index];
+                }
+                return letters[Math.floor(Math.random() * 26)];
+            })
+            .join("");
+
+        if(iterations >= targetText.length) { 
+            clearInterval(interval);
+        }
+        
+        iterations += 1/3;
+    }, 40);
+
+    // --- HOVER SOUND EFFECT (Optional visual trigger only) ---
+    // Added for visual polish on cards
+    document.querySelectorAll('.data-card').forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            card.style.borderColor = "var(--neon-blue)";
+        });
+        card.addEventListener('mouseleave', () => {
+            card.style.borderColor = "var(--border)";
+        });
+    });
+</script>
+
+</body>
+</html>
